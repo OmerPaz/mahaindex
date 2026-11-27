@@ -59,11 +59,19 @@ export async function fetchUVForecast({ latitude, longitude }: Coords): Promise<
 }
 
 // ── City search (Open-Meteo geocoding) ────────────────────────────────
-export async function searchPlaces(query: string, signal?: AbortSignal): Promise<Place[]> {
+const HEBREW_LETTERS = /[\u0590-\u05FF]/;
+
+/**
+ * Search places by name. Open-Meteo only matches names written in the requested
+ * language, so a query with Hebrew letters is always searched in Hebrew; otherwise
+ * `lang` (the UI language) picks the language results are named in.
+ */
+export async function searchPlaces(query: string, lang: 'en' | 'he', signal?: AbortSignal): Promise<Place[]> {
   const q = query.trim();
   if (q.length < 2) return [];
+  const language = HEBREW_LETTERS.test(q) ? 'he' : lang;
   const data = await getJSON<{ results?: Place[] }>(
-    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=en&format=json`,
+    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=${language}&format=json`,
     signal
   );
   return data.results ?? [];

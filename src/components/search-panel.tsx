@@ -16,9 +16,9 @@ export function SearchPanel({
   onUseMyLocation: () => void;
   onSelect: (place: Place) => void;
 }) {
-  const { t, theme, isRTL } = useSettings();
+  const { t, theme, isRTL, lang } = useSettings();
   const [query, setQuery] = useState('');
-  const { results, searching, active } = usePlaceSearch(query);
+  const { results, searching, active } = usePlaceSearch(query, lang);
 
   return (
     <View style={styles.wrap}>

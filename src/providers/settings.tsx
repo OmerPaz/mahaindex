@@ -28,6 +28,7 @@ function usePersistedPreference<T extends string>(key: string, isValid: (v: stri
   return [value, update] as const;
 }
 
+const DEFAULT_LANG: Lang = 'he';
 const noopSubscribe = () => () => {};
 
 export function SettingsProvider({ children }: PropsWithChildren) {
@@ -40,7 +41,7 @@ export function SettingsProvider({ children }: PropsWithChildren) {
   const [savedLang, setSavedLang] = usePersistedPreference('mahaindex_lang', isLang);
 
   const scheme: Scheme = savedScheme ?? (hydrated && systemScheme === 'dark' ? 'dark' : 'light');
-  const lang: Lang = savedLang ?? 'en';
+  const lang: Lang = savedLang ?? DEFAULT_LANG;
 
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
